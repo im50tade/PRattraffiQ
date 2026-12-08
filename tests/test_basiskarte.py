@@ -180,6 +180,11 @@ def alle_strings(knoten):
         yield knoten
 
 
+def voller_stil():
+    """Stadtstil mit allen Ebenen, unabhängig davon, ob lokal ein Kartenauszug liegt."""
+    return basiskarte._aufloesen(basiskarte.vorlage("stadt"), T, {"{server}": "http://x", "{attribution}": "x"})
+
+
 def schicht(stil, name):
     return next(l for l in stil["layers"] if l["id"] == name)
 
@@ -216,7 +221,7 @@ def test_stil_setzt_theme_und_eigenen_server_ein(client, einstellungen):
 
 
 def test_breitenstufen_nach_strassenklasse():
-    stil = basiskarte.stil("stadt", "http://x")
+    stil = voller_stil()
     def breite_bei(name, zoom):
         expr = schicht(stil, name)["paint"]["line-width"]
         paare = list(zip(expr[3::2], expr[4::2]))
@@ -225,7 +230,7 @@ def test_breitenstufen_nach_strassenklasse():
 
 
 def test_labels_nach_vorgabe():
-    stil = basiskarte.stil("stadt", "http://x")
+    stil = voller_stil()
     b = T["basiskarte"]
     neben, haupt = schicht(stil, "label-strasse-neben"), schicht(stil, "label-strasse-haupt")
     # MapLibre zählt eine Stufe niedriger als die Oberfläche: minzoom 12 = Zoomstufe 13
@@ -249,7 +254,7 @@ def test_labels_nach_vorgabe():
 
 def test_strassennamen_bei_zoom_14_lesbar():
     """Abnahme: Straßennamen in Frankfurt bei Zoomstufe 14 (MapLibre 13) – Mindestgröße 12 px, Kontrast AA mit Halo."""
-    stil = basiskarte.stil("stadt", "http://x")
+    stil = voller_stil()
     for name in ("label-strasse-neben", "label-strasse-haupt"):
         l = schicht(stil, name)
         assert l["minzoom"] <= 13
